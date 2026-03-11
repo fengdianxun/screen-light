@@ -1,0 +1,16 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/
+
+# Android Studio
+.idea/
+*.iml
+local.properties
+
+# APK
+*.apk
+*.ap_
+
+# Mac
+.DS_Store
