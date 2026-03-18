@@ -40,43 +40,52 @@ class MainActivity : ComponentActivity() {
         controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         
         setContent {
-            ScreenLightApp()
+            ScreenLightApp(
+                setSystemBrightness = { brightness -> setSystemBrightness(brightness) }
+            )
         }
+    }
+    
+    private fun setSystemBrightness(brightness: Float) {
+        val layoutParams = window.attributes
+        layoutParams.screenBrightness = brightness
+        window.attributes = layoutParams
     }
 }
 
-// 预设颜色列表
+// 预设颜色列表 - 10种基本色
 val presetColors = listOf(
-    Color.White,           // 白色
-    Color(0xFFFFF8E1),     // 暖白
-    Color(0xFFFFE0B2),     // 暖黄
-    Color(0xFFFFCC80),     // 橙色
-    Color(0xFFFFE4E1),     // 浅粉
-    Color(0xFFE1F5FE),     // 浅蓝
-    Color(0xFFE8F5E9),     // 浅绿
-    Color(0xFFF3E5F5),     // 浅紫
-    Color(0xFFFFEBEE),     // 浅红
-    Color(0xFFE0F7FA),     // 青色
-    Color(0xFFFFFDE7),     // 米黄
-    Color(0xFFFFF3E0),     // 杏色
-    Color(0xFFEFEBE9),     // 棕色
-    Color(0xFFE8EAF6),     // 靛蓝
-    Color(0xFFE0E0E0),     // 灰色
-    Color(0xFF212121),     // 黑色
+    Color.White,           // 白
+    Color(0xFFFF0000),     // 赤(红)
+    Color(0xFFFF9800),     // 橙
+    Color(0xFFFFEB3B),     // 黄
+    Color(0xFF4CAF50),     // 绿
+    Color(0xFF00BCD4),     // 青
+    Color(0xFF2196F3),     // 蓝
+    Color(0xFF9C27B0),     // 紫
+    Color(0xFF000000),     // 黑
+    Color(0xFFE0E0E0),     // 灰
 )
 
 @Composable
-fun ScreenLightApp() {
+fun ScreenLightApp(
+    setSystemBrightness: (Float) -> Unit
+) {
     var currentColor by remember { mutableStateOf(Color.White) }
     var showColorPicker by remember { mutableStateOf(false) }
     var brightness by remember { mutableFloatStateOf(1f) }
     var showControls by remember { mutableStateOf(true) }
     
-    // 主界面 - 全屏显示颜色
+    // 监听亮度变化，设置系统亮度
+    LaunchedEffect(brightness) {
+        setSystemBrightness(brightness)
+    }
+    
+    // 主界面 - 全屏显示颜色（固定亮度1.0，系统亮度由系统控制）
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(currentColor.copy(alpha = brightness))
+            .background(currentColor)
             .clickable { showControls = !showControls }
     ) {
         // 控制面板
